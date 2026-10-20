@@ -1,0 +1,95 @@
+{
+  "name": "tmux-terminal",
+  "displayName": "Tmux Terminal",
+  "description": "iTerm2-style tmux panes and shortcuts in the VS Code terminal on macOS",
+  "icon": "images/icon.png",
+  "version": "0.2.9",
+  "publisher": "yuhan",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "vscode": "^1.139.0"
+  },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished", "onTerminalProfile:tmux-terminal.zsh"],
+  "contributes": {
+    "configurationDefaults": {
+      "terminal.integrated.defaultProfile.osx": "Tmux Terminal: zsh"
+    },
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "tmux-panels-terminal",
+          "title": "Terminal",
+          "icon": "$(terminal)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "tmuxTerminal.useAsDefault",
+        "title": "Tmux Terminal: Use as Default Terminal"
+      },
+      {
+        "command": "tmuxTerminal.installShortcuts",
+        "title": "Tmux Terminal: Install Keyboard Shortcuts"
+      },
+      {
+        "command": "tmuxTerminal.splitRight",
+        "title": "Tmux Terminal: Split Right"
+      },
+      {
+        "command": "tmuxTerminal.splitDown",
+        "title": "Tmux Terminal: Split Down"
+      },
+      {
+        "command": "tmuxTerminal.focusLeft",
+        "title": "Tmux Terminal: Focus Left"
+      },
+      {
+        "command": "tmuxTerminal.focusRight",
+        "title": "Tmux Terminal: Focus Right"
+      },
+      {
+        "command": "tmuxTerminal.focusUp",
+        "title": "Tmux Terminal: Focus Up"
+      },
+      {
+        "command": "tmuxTerminal.focusDown",
+        "title": "Tmux Terminal: Focus Down"
+      },
+      {
+        "command": "tmuxTerminal.closePane",
+        "title": "Tmux Terminal: Close Pane"
+      },
+      {
+        "command": "tmuxTerminal.insertNewline",
+        "title": "Tmux Terminal: Insert Newline"
+      }
+    ],
+    "terminal": {
+      "profiles": [
+        {
+          "title": "Tmux Terminal: zsh",
+          "id": "tmux-terminal.zsh"
+        }
+      ]
+    },
+    "keybindings": [
+      { "key": "cmd+d", "command": "tmuxTerminal.splitRight", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "cmd+shift+d", "command": "tmuxTerminal.splitDown", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "cmd+alt+left", "command": "tmuxTerminal.focusLeft", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "cmd+alt+right", "command": "tmuxTerminal.focusRight", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "cmd+alt+up", "command": "tmuxTerminal.focusUp", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "cmd+alt+down", "command": "tmuxTerminal.focusDown", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "cmd+w", "command": "tmuxTerminal.closePane", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
+      { "key": "shift+enter", "command": "workbench.action.terminal.sendSequence", "args": { "text": "\u001b[13;2u" }, "when": "terminalFocus && isMac && tmuxTerminal.enabled" }
+    ]
+  },
+  "files": ["extension.js", "keybindings.js", "tmux.conf", "README.md", "LICENSE", "images/icon.png", "images/coffee-qr.png", "images/terminal-preview.png"],
+  "scripts": {
+    "check": "node --check extension.js && node --check keybindings.js",
+    "test": "node test/smoke.js && node test/install.js && node test/keybindings.js && node test/auto-setup.js"
+  }
+}

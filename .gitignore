@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Dependencies and test artifacts
+node_modules/
+.vscode-test/
+
+# Logs
+log/
+*.log
+npm-debug.log*
+
+# Packaged extension artifacts
+*.vsix
+
+# Local environment files
+.env
+.env.*
+
+# Managed as a separate repository
+website/
