@@ -88,6 +88,7 @@ function createHarness(hasBrew) {
     process: { platform: 'darwin', env: { PATH: '' } },
     require(id) {
       if (id === 'vscode') return vscode;
+      if (id === './native-profile') return require('../native-profile');
       if (id === 'node:fs') return fakeFs;
       if (id === 'node:child_process') return { spawn: fakeSpawn };
       if (id === './keybindings') return { hasInstalledShortcuts: async () => false, installShortcuts: async () => true };

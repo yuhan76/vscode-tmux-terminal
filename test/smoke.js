@@ -62,6 +62,7 @@ const sandbox = {
   module: { exports: {} },
   require(id) {
     if (id === 'vscode') return vscode;
+    if (id === './native-profile') return require('../native-profile');
     if (id === './keybindings') return { hasInstalledShortcuts: async () => false, installShortcuts: async () => true };
     return require(id);
   },

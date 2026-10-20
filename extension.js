@@ -5,6 +5,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const vscode = require('vscode');
 const { hasInstalledShortcuts, installShortcuts } = require('./keybindings');
+const { configureNativeProfile } = require('./native-profile');
 
 const PROFILE_ID = 'tmux-terminal.zsh';
 const PROFILE_TITLE = 'Tmux Terminal: zsh';
@@ -126,6 +127,7 @@ function activate(context) {
     async provideTerminalProfile() {
       const tmux = await ensureTmux();
       if (!tmux) return undefined;
+      await configureNativeProfile(vscode, context, tmux);
       await refreshTmuxConfig(tmux);
       return new vscode.TerminalProfile({
         name: 'zsh',
@@ -145,6 +147,7 @@ function activate(context) {
   context.subscriptions.push(vscode.commands.registerCommand('tmuxTerminal.useAsDefault', async () => {
     const tmux = await ensureTmux();
     if (!tmux) return;
+    await configureNativeProfile(vscode, context, tmux);
     await refreshTmuxConfig(tmux);
     const terminal = vscode.workspace.getConfiguration('terminal.integrated');
     const global = vscode.ConfigurationTarget.Global;
@@ -174,25 +177,40 @@ function activate(context) {
     }
   }));
 
-  void (async () => {
+  // Early activation alone cannot prevent the workbench from creating a terminal
+  // before contributed profiles are discovered. Persist a native profile for
+  // subsequent window/folder startups, including upgrades with a setup marker.
+  return (async () => {
     const terminal = vscode.workspace.getConfiguration('terminal.integrated');
     const current = terminal.get('defaultProfile.osx');
     if (current === LEGACY_PROFILE_TITLE) {
       await terminal.update('defaultProfile.osx', PROFILE_TITLE, vscode.ConfigurationTarget.Global);
       await updateEnabledContext();
     }
+    const inspected = terminal.inspect('defaultProfile.osx');
+    const workspaceOverride = inspected.workspaceValue !== undefined ||
+      inspected.workspaceFolderValue !== undefined;
+    // Persist our manifest default as well: terminal profile detection refreshes
+    // its configuration schema during startup. Do this even for existing users
+    // whose one-time setup marker was saved without an explicit default.
+    if (current === PROFILE_TITLE && inspected.globalValue === undefined && !workspaceOverride) {
+      await terminal.update('defaultProfile.osx', PROFILE_TITLE, vscode.ConfigurationTarget.Global);
+    }
+    if (terminal.get('defaultProfile.osx') === PROFILE_TITLE) {
+      const tmux = findTmux();
+      if (tmux) await configureNativeProfile(vscode, context, tmux);
+    }
     if (context.globalState.get(AUTO_SETUP_KEY)) return;
 
-    const inspected = terminal.inspect('defaultProfile.osx');
     const previousSetup = inspected.globalValue === PROFILE_TITLE ||
       inspected.globalValue === LEGACY_PROFILE_TITLE ||
       await hasInstalledShortcuts(context.globalStorageUri.fsPath);
-    const workspaceOverride = inspected.workspaceValue !== undefined ||
-      inspected.workspaceFolderValue !== undefined;
     if (!previousSetup && !workspaceOverride && current !== PROFILE_TITLE) {
       await terminal.update('defaultProfile.osx', PROFILE_TITLE, vscode.ConfigurationTarget.Global);
     }
     if (terminal.get('defaultProfile.osx') === PROFILE_TITLE) {
+      const tmux = findTmux();
+      if (tmux) await configureNativeProfile(vscode, context, tmux);
       await terminal.update('tabs.enabled', true, vscode.ConfigurationTarget.Global);
       if (!terminal.get('automationProfile.osx')) {
         await terminal.update('automationProfile.osx', { path: '/bin/zsh' }, vscode.ConfigurationTarget.Global);
