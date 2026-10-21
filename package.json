@@ -3,7 +3,8 @@
   "displayName": "Tmux Terminal",
   "description": "iTerm2-style tmux panes and shortcuts in the VS Code terminal on macOS",
   "icon": "images/icon.png",
-  "version": "0.2.11",
+  "version": "0.2.12",
+  "homepage": "https://tmux-terminal.pages.dev/",
   "publisher": "yuhan",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
