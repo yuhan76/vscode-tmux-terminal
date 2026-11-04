@@ -6,6 +6,7 @@ const { spawn } = require('node:child_process');
 const vscode = require('vscode');
 const { hasInstalledShortcuts, installShortcuts } = require('./keybindings');
 const { configureNativeProfile } = require('./native-profile');
+const { paste } = require('./clipboard');
 
 const PROFILE_ID = 'tmux-terminal.zsh';
 const PROFILE_TITLE = 'Tmux Terminal: zsh';
@@ -137,6 +138,7 @@ function activate(context) {
     }
   });
   context.subscriptions.push(profile);
+  context.subscriptions.push(vscode.commands.registerCommand('tmuxTerminal.paste', () => paste(vscode)));
 
   for (const [name, text] of Object.entries(sequences)) {
     context.subscriptions.push(vscode.commands.registerCommand(`tmuxTerminal.${name}`, () =>
@@ -199,6 +201,7 @@ function activate(context) {
     if (terminal.get('defaultProfile.osx') === PROFILE_TITLE) {
       const tmux = findTmux();
       if (tmux) await configureNativeProfile(vscode, context, tmux);
+      await installShortcuts(context.globalStorageUri.fsPath);
     }
     if (context.globalState.get(AUTO_SETUP_KEY)) return;
 
@@ -215,7 +218,7 @@ function activate(context) {
       if (!terminal.get('automationProfile.osx')) {
         await terminal.update('automationProfile.osx', { path: '/bin/zsh' }, vscode.ConfigurationTarget.Global);
       }
-      await installShortcuts(context.globalStorageUri.fsPath);
+      if (current !== PROFILE_TITLE) await installShortcuts(context.globalStorageUri.fsPath);
       await updateEnabledContext();
     }
     await context.globalState.update(AUTO_SETUP_KEY, true);

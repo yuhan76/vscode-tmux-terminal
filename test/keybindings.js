@@ -14,6 +14,12 @@ const { addShortcuts, installShortcuts } = require('../keybindings');
   assert.equal((updated.match(/Tmux Terminal shortcuts/g) || []).length, 1);
   assert.equal((updated.match(/"tmuxTerminal\.splitRight"/g) || []).length, 1);
   assert.equal(addShortcuts(updated), updated, 'running setup again is idempotent');
+  const previous = updated.replace(/.*"command":"tmuxTerminal\.paste".*\n/, '');
+  const upgraded = addShortcuts(previous);
+  assert.ok(upgraded.includes('"command":"tmuxTerminal.paste"'), 'existing installs gain image paste');
+  assert.equal((upgraded.match(/Tmux Terminal shortcuts/g) || []).length, 1);
+  assert.equal((upgraded.match(/"tmuxTerminal\.splitRight"/g) || []).length, 1);
+  assert.equal(addShortcuts(upgraded), upgraded, 'upgrade is idempotent');
 
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'tmux-terminal-shortcuts-'));
   try {

@@ -3,7 +3,7 @@
   "displayName": "Tmux Terminal",
   "description": "iTerm2-style tmux panes and shortcuts in the VS Code terminal on macOS",
   "icon": "images/icon.png",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "homepage": "https://tmux-terminal.pages.dev/",
   "publisher": "yuhan",
   "license": "SEE LICENSE IN LICENSE",
@@ -28,6 +28,10 @@
       ]
     },
     "commands": [
+      {
+        "command": "tmuxTerminal.paste",
+        "title": "Tmux Terminal: Paste (Text or Image)"
+      },
       {
         "command": "tmuxTerminal.useAsDefault",
         "title": "Tmux Terminal: Use as Default Terminal"
@@ -78,6 +82,7 @@
       ]
     },
     "keybindings": [
+      { "key": "cmd+v", "command": "tmuxTerminal.paste", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
       { "key": "cmd+d", "command": "tmuxTerminal.splitRight", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
       { "key": "cmd+shift+d", "command": "tmuxTerminal.splitDown", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
       { "key": "cmd+alt+left", "command": "tmuxTerminal.focusLeft", "when": "terminalFocus && isMac && tmuxTerminal.enabled" },
@@ -88,9 +93,9 @@
       { "key": "shift+enter", "command": "workbench.action.terminal.sendSequence", "args": { "text": "\u001b[13;2u" }, "when": "terminalFocus && isMac && tmuxTerminal.enabled" }
     ]
   },
-  "files": ["extension.js", "keybindings.js", "native-profile.js", "tmux.conf", "README.md", "LICENSE", "images/icon.png", "images/coffee-qr.png", "images/terminal-preview.png"],
+  "files": ["extension.js", "keybindings.js", "native-profile.js", "clipboard.js", "tmux.conf", "README.md", "LICENSE", "images/icon.png", "images/coffee-qr.png", "images/terminal-preview.png"],
   "scripts": {
-    "check": "node --check extension.js && node --check keybindings.js && node --check native-profile.js",
-    "test": "node test/smoke.js && node test/install.js && node test/keybindings.js && node test/auto-setup.js && node test/native-profile.js"
+    "check": "node --check extension.js && node --check keybindings.js && node --check native-profile.js && node --check clipboard.js",
+    "test": "node test/smoke.js && node test/install.js && node test/keybindings.js && node test/auto-setup.js && node test/native-profile.js && node test/clipboard.js"
   }
 }

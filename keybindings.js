@@ -6,6 +6,7 @@ const path = require('node:path');
 const WHEN = 'terminalFocus && isMac && tmuxTerminal.enabled';
 const MARKER = '// Tmux Terminal shortcuts';
 const SHORTCUTS = [
+  ['cmd+v', 'tmuxTerminal.paste'],
   ['cmd+d', 'tmuxTerminal.splitRight'],
   ['cmd+shift+d', 'tmuxTerminal.splitDown'],
   ['cmd+alt+left', 'tmuxTerminal.focusLeft'],
@@ -57,16 +58,18 @@ function findTopLevelArrayEnd(source) {
 }
 
 function addShortcuts(source) {
-  if (source.includes(MARKER)) return source;
+  const upgrading = source.includes(MARKER);
+  if (upgrading && /"command"\s*:\s*"tmuxTerminal\.paste"/.test(source)) return source;
   const { close, lastToken } = findTopLevelArrayEnd(source);
-  const entries = SHORTCUTS.map(([key, command, args]) => {
+  const shortcuts = upgrading ? SHORTCUTS.filter(([, command]) => command === 'tmuxTerminal.paste') : SHORTCUTS;
+  const entries = shortcuts.map(([key, command, args]) => {
     const binding = { key, command, ...(args ? { args } : {}), when: WHEN };
     return '  ' + JSON.stringify(binding);
   });
   const needsComma = source[lastToken] !== '[' && source[lastToken] !== ',';
   const prefix = source.slice(0, lastToken + 1) + (needsComma ? ',' : '');
   return prefix + source.slice(lastToken + 1, close) +
-    `\n  ${MARKER}\n${entries.join(',\n')}\n` + source.slice(close);
+    `\n${upgrading ? '' : `  ${MARKER}\n`}${entries.join(',\n')}\n` + source.slice(close);
 }
 
 function keybindingsPath(globalStoragePath) {

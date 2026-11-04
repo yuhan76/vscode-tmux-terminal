@@ -114,6 +114,7 @@ async function settle() {
   const upgrade = activateHarness(undefined, true, { configured: true });
   await upgrade.activate();
   assert.equal(upgrade.values.get('defaultProfile.osx'), defaultProfile, 'old setup marker does not skip default repair');
+  assert.equal(upgrade.shortcutsInstalled, 1, 'upgrades install the new paste shortcut');
 
   for (const key of ['workspaceValue', 'workspaceFolderValue']) {
     const overridden = activateHarness('zsh', false, { overrides: { [key]: 'zsh' } });
