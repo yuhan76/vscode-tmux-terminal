@@ -41,9 +41,10 @@ a{color:inherit}
 .platform{display:inline-flex;align-items:center;gap:calc(9 * var(--u));white-space:nowrap;font-size:calc(10 * var(--u));letter-spacing:calc(1.3 * var(--u));color:var(--muted);font-weight:500}
 .platform img,.platform .apple-logo{display:block;flex-shrink:0}
 .platform .platform-divider{padding:0 calc(5 * var(--u));color:var(--line)}
-.theme-toggle{position:relative;display:flex;align-items:center;justify-content:center;width:calc(24 * var(--u));height:calc(28 * var(--u));padding:0;border-radius:calc(5 * var(--u));border:0;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0;transition:color .2s,transform .2s}.theme-toggle::before{content:"";position:absolute;inset:calc(-6 * var(--u))}
-.theme-toggle:hover{color:var(--ink)}
-.theme-toggle svg{width:calc(17 * var(--u));height:calc(17 * var(--u))}
+.theme-toggle,.github-link{position:relative;display:flex;align-items:center;justify-content:center;width:calc(24 * var(--u));height:calc(28 * var(--u));padding:0;border-radius:calc(5 * var(--u));border:0;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0;transition:color .2s,transform .2s}
+.theme-toggle::before,.github-link::before{content:"";position:absolute;inset:calc(-6 * var(--u))}
+.theme-toggle:hover,.github-link:hover{color:var(--ink)}
+.theme-toggle svg,.github-link svg{width:calc(17 * var(--u));height:calc(17 * var(--u))}
 .theme-toggle .sun-icon{display:none}
 [data-theme="dark"] .theme-toggle .moon-icon{display:none}
 [data-theme="dark"] .theme-toggle .sun-icon{display:block}
@@ -62,14 +63,14 @@ main{width:100%;margin:auto 0}
 .download-button:hover .button-arrow{background:var(--arrow-hover)}
 .download-button:hover .button-arrow svg{transform:translate(calc(1 * var(--u)),calc(-1 * var(--u)))}
 .download-button:active{transform:translateY(0);box-shadow:inset 0 calc(1 * var(--u)) calc(3 * var(--u)) #32452620}
-.download-button:focus-visible,.brand:focus-visible,.theme-toggle:focus-visible{outline:calc(3 * var(--u)) solid var(--focus);outline-offset:calc(5 * var(--u))}
+.download-button:focus-visible,.brand:focus-visible,.theme-toggle:focus-visible,.github-link:focus-visible{outline:calc(3 * var(--u)) solid var(--focus);outline-offset:calc(5 * var(--u))}
 footer{display:flex;justify-content:flex-end;flex-shrink:0;height:calc(46 * var(--u));align-items:center;padding:0;color:var(--footer);font-size:calc(8 * var(--u));letter-spacing:calc(1.7 * var(--u))}
 @media(max-aspect-ratio:4/5){
   .viewport-stage{width:min(100vw,calc(100dvh * 390 / 740));aspect-ratio:390 / 740}
   .page{--u:calc(100cqw / 390);padding:0 calc(18 * var(--u))}
   .masthead{height:calc(72 * var(--u));gap:calc(12 * var(--u))}.header-tools{gap:calc(9 * var(--u))}
   .platform{font-size:calc(7 * var(--u));letter-spacing:calc(.5 * var(--u));gap:calc(5 * var(--u))}.platform img{width:calc(15 * var(--u));height:calc(15 * var(--u))}.platform .apple-logo{width:calc(14 * var(--u));height:calc(14 * var(--u))}.platform .platform-divider{padding:0 calc(1 * var(--u))}
-  .theme-toggle{width:calc(24 * var(--u));height:calc(26 * var(--u))}.theme-toggle svg{width:calc(14 * var(--u));height:calc(14 * var(--u))}
+  .theme-toggle,.github-link{width:calc(24 * var(--u));height:calc(26 * var(--u))}.theme-toggle svg,.github-link svg{width:calc(14 * var(--u));height:calc(14 * var(--u))}
   .brand{font-size:calc(16 * var(--u));gap:calc(7 * var(--u))}.brand img{height:calc(24 * var(--u));width:calc(24 * var(--u))}
   main{margin:calc(24 * var(--u)) 0 auto}.hero-title{height:calc(80 * var(--u));margin-bottom:calc(20 * var(--u))}.hero-title img{width:calc(238 * var(--u));height:calc(84 * var(--u))}
   .demo-image{border-radius:calc(8 * var(--u))}.download-area{height:calc(140 * var(--u));padding-top:calc(36 * var(--u))}
@@ -79,6 +80,6 @@ footer{display:flex;justify-content:flex-end;flex-shrink:0;height:calc(46 * var(
 @media(prefers-reduced-motion:reduce){
   :root{--title-image:url('./assets/split-title-poster.svg');--demo-image:url('./assets/terminal-poster.svg')}
   :root[data-theme="dark"]{--title-image:url('./assets/split-title-poster-dark.svg');--demo-image:url('./assets/terminal-poster-dark.svg')}
-  .download-button,.button-arrow,.button-arrow svg,.theme-toggle{transition:none}
+  .download-button,.button-arrow,.button-arrow svg,.theme-toggle,.github-link{transition:none}
   .download-button:hover,.download-button:hover .button-arrow svg,.theme-toggle:hover{transform:none}
 }
