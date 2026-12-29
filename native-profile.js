@@ -34,6 +34,7 @@ async function configureNativeProfile(vscode, context, tmux) {
   if (JSON.stringify(profiles[PROFILE_TITLE]) !== JSON.stringify(profile)) {
     await terminal.update('profiles.osx', { ...profiles, [PROFILE_TITLE]: profile }, vscode.ConfigurationTarget.Global);
   }
+  return existing !== source;
 }
 
 module.exports = { configureNativeProfile };

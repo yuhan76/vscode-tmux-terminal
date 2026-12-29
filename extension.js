@@ -200,7 +200,8 @@ function activate(context) {
     }
     if (terminal.get('defaultProfile.osx') === PROFILE_TITLE) {
       const tmux = findTmux();
-      if (tmux) await configureNativeProfile(vscode, context, tmux);
+      // A running tmux server ignores the updated -f file until it is sourced.
+      if (tmux && await configureNativeProfile(vscode, context, tmux)) await refreshTmuxConfig(tmux);
       await installShortcuts(context.globalStorageUri.fsPath);
     }
     if (context.globalState.get(AUTO_SETUP_KEY)) return;

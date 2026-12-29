@@ -20,8 +20,8 @@ The terminal stays wherever you have placed the VS Code terminal view. If task a
 
 | Shortcut | Action |
 | --- | --- |
-| `⌘D` | Split left and right |
-| `⌘⇧D` | Split top and bottom |
+| `⌘D` | Split right and equalize column widths in the current group |
+| `⌘⇧D` | Split down and equalize row heights in the current group |
 | `⌘⌥` + arrow key | Focus the pane in that direction |
 | `⌘W` | Close the current pane immediately |
 | `⌘V` | Paste text or an image from the clipboard |
@@ -57,8 +57,8 @@ If Tmux Terminal makes your work a little smoother, you can buy me a coffee. Tha
 
 | 快捷键 | 功能 |
 | --- | --- |
-| `⌘D` | 左右分屏 |
-| `⌘⇧D` | 上下分屏 |
+| `⌘D` | 向右分屏，当前组各列等宽 |
+| `⌘⇧D` | 向下分屏，当前组各行等高 |
 | `⌘⌥` + 方向键 | 将焦点切换到对应方向的窗格 |
 | `⌘W` | 立即关闭当前窗格 |
 | `⌘V` | 粘贴剪贴板中的文本或图片 |

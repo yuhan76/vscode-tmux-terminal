@@ -96,6 +96,6 @@
   "files": ["extension.js", "keybindings.js", "native-profile.js", "clipboard.js", "tmux.conf", "README.md", "LICENSE", "images/icon.png", "images/coffee-qr.png", "images/terminal-preview.png"],
   "scripts": {
     "check": "node --check extension.js && node --check keybindings.js && node --check native-profile.js && node --check clipboard.js",
-    "test": "node test/smoke.js && node test/install.js && node test/keybindings.js && node test/auto-setup.js && node test/native-profile.js && node test/clipboard.js"
+    "test": "node test/smoke.js && node test/split.js && node test/install.js && node test/keybindings.js && node test/auto-setup.js && node test/native-profile.js && node test/clipboard.js"
   }
 }

@@ -28,7 +28,7 @@ const { configureNativeProfile } = require('../native-profile');
   };
   const context = { extensionPath: path.resolve(__dirname, '..'), globalStorageUri: { fsPath: storage } };
   try {
-    await configureNativeProfile(vscode, context, '/opt/homebrew/bin/tmux');
+    assert.equal(await configureNativeProfile(vscode, context, '/opt/homebrew/bin/tmux'), true);
     const profile = values['profiles.osx'][title];
     assert.equal(profile.path, '/opt/homebrew/bin/tmux');
     assert.deepEqual(profile.args, ['-L', 'vscode-integrated', '-f', path.join(storage, 'tmux.conf'), 'new-session']);
@@ -37,8 +37,11 @@ const { configureNativeProfile } = require('../native-profile');
     assert.equal(values['profiles.osx'].Disabled, null);
     assert.equal(values['defaultProfile.osx'], undefined, 'native registration does not change default selection');
     assert.ok(!profile.args.some(arg => arg.startsWith(context.extensionPath)), 'launch survives extension version removal');
-    await configureNativeProfile(vscode, context, '/opt/homebrew/bin/tmux');
+    assert.equal(await configureNativeProfile(vscode, context, '/opt/homebrew/bin/tmux'), false);
     assert.equal(updates.length, 1, 'startup does not repeatedly update settings');
+    fs.writeFileSync(profile.args[3], '# previous version');
+    assert.equal(await configureNativeProfile(vscode, context, '/opt/homebrew/bin/tmux'), true);
+    assert.equal(fs.readFileSync(profile.args[3], 'utf8'), fs.readFileSync(path.join(context.extensionPath, 'tmux.conf'), 'utf8'));
     // Upgrade an old native profile without replacing unrelated profile entries.
     values['profiles.osx'][title] = { path: '/old/tmux', args: ['-f', '/removed-extension/tmux.conf'] };
     await configureNativeProfile(vscode, context, '/opt/homebrew/bin/tmux');
