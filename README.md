@@ -23,9 +23,11 @@ The terminal stays wherever you have placed the VS Code terminal view. If task a
 | `⌘D` | Split right and equalize column widths in the current group |
 | `⌘⇧D` | Split down and equalize row heights in the current group |
 | `⌘⌥` + arrow key | Focus the pane in that direction |
-| `⌘W` | Close the current pane immediately |
+| `⌘W` | Close the current pane and equalize the remaining panes in its group |
 | `⌘V` | Paste text or an image from the clipboard |
 | `⇧Enter` | Insert a newline in zsh, Codex, and Coco input |
+
+With tmux 3.8 or later, hold `⌥ Option` or `⌘⌥⇧` and drag inside a pane with the left mouse button. Release over an edge of another pane to insert it there, or over the center to swap the two panes. Press `Esc` to cancel. Drag a divider without Option to resize. If Option selects text instead, turn off `terminal.integrated.macOptionClickForcesSelection` in VS Code.
 
 These shortcuts apply on macOS when this extension is the default terminal profile and the terminal has focus. `⇧Enter` inserts a literal newline in zsh and sends `Alt+Enter` to other programs. If a program uses custom keybindings, configure `Alt+Enter` to insert a newline there. `⌘W` terminates the process running in the current pane.
 
@@ -60,9 +62,11 @@ If Tmux Terminal makes your work a little smoother, you can buy me a coffee. Tha
 | `⌘D` | 向右分屏，当前组各列等宽 |
 | `⌘⇧D` | 向下分屏，当前组各行等高 |
 | `⌘⌥` + 方向键 | 将焦点切换到对应方向的窗格 |
-| `⌘W` | 立即关闭当前窗格 |
+| `⌘W` | 关闭当前窗格，当前组剩余窗格自动均分 |
 | `⌘V` | 粘贴剪贴板中的文本或图片 |
 | `⇧Enter` | 在 zsh、Codex 和 Coco 输入中换行 |
+
+使用 tmux 3.8 或更高版本时，按住 `⌥ Option` 或 `⌘⌥⇧`，在窗格内按下鼠标左键并拖动。拖到另一个窗格的上、下、左、右边缘松开即可插入，拖到中央松开即可交换位置。按 `Esc` 取消。直接拖动分隔线仍可调整大小。如果按住 Option 时选中了文字，请在 VS Code 设置中关闭 `terminal.integrated.macOptionClickForcesSelection`。
 
 这些快捷键仅在 macOS 上、此插件为默认终端配置且终端获得焦点时生效。`⇧Enter` 在 zsh 中插入换行符，在其他程序中发送 `Alt+Enter`。如果程序使用自定义快捷键，请在该程序中将 `Alt+Enter` 配置为换行。`⌘W` 会终止当前窗格中运行的进程。
 

@@ -9,8 +9,26 @@ async function configureNativeProfile(vscode, context, tmux) {
   // A native profile is available to the workbench before extension activation
   // and contributed-profile discovery. Keep its config outside the versioned
   // extension directory so an update cannot invalidate the next startup.
+  const scriptChanged = syncFile(context, 'pane-drag.js');
+  const configChanged = syncFile(context, 'tmux.conf');
   const configPath = path.join(context.globalStorageUri.fsPath, 'tmux.conf');
-  const source = fs.readFileSync(path.join(context.extensionPath, 'tmux.conf'), 'utf8');
+
+  const terminal = vscode.workspace.getConfiguration('terminal.integrated');
+  const profiles = terminal.inspect('profiles.osx').globalValue || {};
+  const profile = {
+    path: tmux,
+    args: ['-L', 'vscode-integrated', '-f', configPath, 'new-session'],
+    overrideName: true
+  };
+  if (JSON.stringify(profiles[PROFILE_TITLE]) !== JSON.stringify(profile)) {
+    await terminal.update('profiles.osx', { ...profiles, [PROFILE_TITLE]: profile }, vscode.ConfigurationTarget.Global);
+  }
+  return scriptChanged || configChanged;
+}
+
+function syncFile(context, name) {
+  const configPath = path.join(context.globalStorageUri.fsPath, name);
+  const source = fs.readFileSync(path.join(context.extensionPath, name), 'utf8');
   let existing;
   try {
     existing = fs.readFileSync(configPath, 'utf8');
@@ -22,17 +40,6 @@ async function configureNativeProfile(vscode, context, tmux) {
     const temporary = `${configPath}.tmp`;
     fs.writeFileSync(temporary, source);
     fs.renameSync(temporary, configPath);
-  }
-
-  const terminal = vscode.workspace.getConfiguration('terminal.integrated');
-  const profiles = terminal.inspect('profiles.osx').globalValue || {};
-  const profile = {
-    path: tmux,
-    args: ['-L', 'vscode-integrated', '-f', configPath, 'new-session'],
-    overrideName: true
-  };
-  if (JSON.stringify(profiles[PROFILE_TITLE]) !== JSON.stringify(profile)) {
-    await terminal.update('profiles.osx', { ...profiles, [PROFILE_TITLE]: profile }, vscode.ConfigurationTarget.Global);
   }
   return existing !== source;
 }
