@@ -27,7 +27,7 @@ The terminal stays wherever you have placed the VS Code terminal view. If task a
 | `⌘V` | Paste text or an image from the clipboard |
 | `⇧Enter` | Insert a newline in zsh, Codex, and Coco input |
 
-With tmux 3.8 or later, hold `⌥ Option` or `⌘⌥⇧` and drag inside a pane with the left mouse button. Release over an edge of another pane to insert it there, or over the center to swap the two panes. Press `Esc` to cancel. Drag a divider without Option to resize. If Option selects text instead, turn off `terminal.integrated.macOptionClickForcesSelection` in VS Code.
+With tmux 3.8 or later, drag inside a pane with the left mouse button. A floating preview of the pane’s visible text follows the pointer. A blue highlight shows the drop area. The preview stays in memory and needs no screen recording permission. Release near an edge to insert the pane there, or in the center to swap panes. Press `Esc` to cancel. Drag a divider to resize. With multiple panes, hold `⌥ Option` while dragging to select text.
 
 These shortcuts apply on macOS when this extension is the default terminal profile and the terminal has focus. `⇧Enter` inserts a literal newline in zsh and sends `Alt+Enter` to other programs. If a program uses custom keybindings, configure `Alt+Enter` to insert a newline there. `⌘W` terminates the process running in the current pane.
 
@@ -66,7 +66,7 @@ If Tmux Terminal makes your work a little smoother, you can buy me a coffee. Tha
 | `⌘V` | 粘贴剪贴板中的文本或图片 |
 | `⇧Enter` | 在 zsh、Codex 和 Coco 输入中换行 |
 
-使用 tmux 3.8 或更高版本时，按住 `⌥ Option` 或 `⌘⌥⇧`，在窗格内按下鼠标左键并拖动。拖到另一个窗格的上、下、左、右边缘松开即可插入，拖到中央松开即可交换位置。按 `Esc` 取消。直接拖动分隔线仍可调整大小。如果按住 Option 时选中了文字，请在 VS Code 设置中关闭 `terminal.integrated.macOptionClickForcesSelection`。
+使用 tmux 3.8 或更高版本时，在窗格内按住鼠标左键直接拖动。窗格的文字缩略图会跟随鼠标移动，蓝色高亮标出目标区域。预览只在内存中使用当前窗格的可见文字，无需录屏权限。拖到边缘松开即可插入，拖到中央松开即可交换位置。按 `Esc` 取消。拖动分隔线可调整大小。多窗格下，按住 `⌥ Option` 拖动可选择文字。
 
 这些快捷键仅在 macOS 上、此插件为默认终端配置且终端获得焦点时生效。`⇧Enter` 在 zsh 中插入换行符，在其他程序中发送 `Alt+Enter`。如果程序使用自定义快捷键，请在该程序中将 `Alt+Enter` 配置为换行。`⌘W` 会终止当前窗格中运行的进程。
 

@@ -2,10 +2,10 @@
 
 // The cell nearest an edge wins. The middle half of both axes swaps panes.
 function dropZone(x, y, pane) {
-  const dx = (2 * (x - pane.x) + 1) / pane.w - 1;
-  const dy = (2 * (y - pane.y) + 1) / pane.h - 1;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 0.5) return 'swap';
-  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 'left' : 'right';
+  const dx = 2 * (x - pane.x) + 1 - pane.w;
+  const dy = 2 * (y - pane.y) + 1 - pane.h;
+  if (2 * Math.abs(dx) < pane.w && 2 * Math.abs(dy) < pane.h) return 'swap';
+  if (Math.abs(dx) * pane.h > Math.abs(dy) * pane.w) return dx < 0 ? 'left' : 'right';
   return dy < 0 ? 'top' : 'bottom';
 }
 
@@ -68,8 +68,115 @@ function afterClose(previous, current) {
   }
 }
 
-// Invoked by macOS osascript. Only layout metadata crosses the process boundary.
-function run([raw, source, action, value]) {
+// The overlay follows the macOS pointer. Only tmux decides where the drop lands.
+function dropRect(pane, zone) {
+  const { x, y, w, h } = pane;
+  if (zone === 'left' || zone === 'right') {
+    return { x: zone === 'left' ? x : x + w / 2, y, w: w / 2, h };
+  }
+  if (zone === 'top' || zone === 'bottom') {
+    return { x, y: zone === 'top' ? y : y + h / 2, w, h: h / 2 };
+  }
+  return { x, y, w, h };
+}
+
+function targetAt(panes, x, y) {
+  return panes.find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+}
+
+function preview(panes, src, socket, tmux, cw, ch) {
+  ObjC.import('AppKit');
+  const workspace = $.NSWorkspace.sharedWorkspace;
+  const front = () => ObjC.unwrap(workspace.frontmostApplication.bundleIdentifier);
+  const editor = front();
+  if (!/^com\.microsoft\.VSCode(Insiders)?$/i.test(editor) || !($.NSEvent.pressedMouseButtons & 1)) return;
+  const app = $.NSApplication.sharedApplication;
+  app.setActivationPolicy($.NSApplicationActivationPolicyProhibited);
+
+  function read(...args) {
+    const task = $.NSTask.alloc.init;
+    const pipe = $.NSPipe.pipe;
+    task.launchPath = tmux;
+    task.arguments = ['-S', socket, ...args];
+    task.standardOutput = pipe;
+    task.launch;
+    const data = pipe.fileHandleForReading.readDataToEndOfFile;
+    return $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js;
+  }
+
+  function panel(width, height, background) {
+    const win = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(
+      $.NSMakeRect(0, 0, width, height), $.NSWindowStyleMaskNonactivatingPanel, $.NSBackingStoreBuffered, false);
+    win.opaque = false;
+    win.backgroundColor = $.NSColor.clearColor;
+    win.ignoresMouseEvents = true;
+    win.level = $.NSFloatingWindowLevel;
+    win.collectionBehavior = $.NSWindowCollectionBehaviorCanJoinAllSpaces | $.NSWindowCollectionBehaviorFullScreenAuxiliary;
+    const box = $.NSBox.alloc.initWithFrame(win.contentView.bounds);
+    box.boxType = $.NSBoxCustom;
+    box.fillColor = background;
+    box.cornerRadius = 9;
+    box.borderColor = $.NSColor.systemBlueColor;
+    box.borderWidth = 2;
+    box.autoresizingMask = $.NSViewWidthSizable | $.NSViewHeightSizable;
+    win.contentView.addSubview(box);
+    return win;
+  }
+
+  const region = panel(1, 1, $.NSColor.systemBlueColor.colorWithAlphaComponent(0.24));
+  const width = Math.min(320, Math.max(160, Math.round(src.w * cw * 0.55)));
+  const height = Math.min(190, Math.max(90, Math.round(src.h * ch * 0.55)));
+  const ghost = panel(width, height, $.NSColor.colorWithWhiteAlpha(0.09, 0.92));
+  ghost.hasShadow = true;
+  ghost.level = $.NSFloatingWindowLevel + 1;
+  // Capture only this pane's visible text. Never put terminal output in argv or on disk.
+  const text = read('capture-pane', '-p', '-t', src.I).trimEnd().split('\n');
+  const title = $.NSTextField.labelWithString('Moving');
+  title.font = $.NSFont.boldSystemFontOfSize(12);
+  title.textColor = $.NSColor.whiteColor;
+  title.frame = $.NSMakeRect(10, height - 25, width - 20, 17);
+  ghost.contentView.addSubview(title);
+  const body = $.NSTextField.labelWithString(text.slice(-Math.floor((height - 36) / 11)).join('\n'));
+  body.font = $.NSFont.monospacedSystemFontOfSizeWeight(9, 0);
+  body.textColor = $.NSColor.colorWithWhiteAlpha(1, 0.84);
+  body.lineBreakMode = $.NSLineBreakByClipping;
+  body.maximumNumberOfLines = 0;
+  body.frame = $.NSMakeRect(10, 6, width - 20, height - 36);
+  ghost.contentView.addSubview(body);
+  // Poll tmux only for the drop region. Pointer movement uses the macOS event loop.
+  let nextCheck = 0;
+  const deadline = Date.now() + 15000;
+  while (($.NSEvent.pressedMouseButtons & 1) && Date.now() < deadline) {
+    if (Date.now() >= nextCheck) {
+      const state = read('display-message', '-p', '-t', src.I, '#{pane_mode} #{@drop-x} #{@drop-y}').trim().split(' ');
+      if (state[0] !== 'panes-mode' || front() !== editor) break;
+      const x = Number(state[1]), y = Number(state[2]);
+      const target = targetAt(panes, x, y);
+      if (target && cw > 0 && ch > 0) {
+        const zone = dropZone(x, y, target);
+        const r = dropRect(target, zone);
+        const mouse = $.NSEvent.mouseLocation;
+        const left = mouse.x + (r.x - x - 0.5) * cw;
+        const bottom = mouse.y - (r.y + r.h - y - 0.5) * ch;
+        region.setFrameDisplay($.NSMakeRect(left, bottom, r.w * cw, r.h * ch), true);
+        region.orderFrontRegardless;
+        title.stringValue = { swap: '↔  Swap', left: '←  Move left', right: '→  Move right', top: '↑  Move above', bottom: '↓  Move below' }[zone];
+      } else {
+        region.orderOut(null);
+        title.stringValue = 'Moving';
+      }
+      nextCheck = Date.now() + 55;
+    }
+    const mouse = $.NSEvent.mouseLocation;
+    ghost.setFrameOrigin($.NSMakePoint(mouse.x - width / 2, mouse.y - height + 16));
+    if (!ghost.isVisible) ghost.orderFrontRegardless;
+    $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.014));
+  }
+  ghost.orderOut(null);
+  region.orderOut(null);
+}
+
+function run([raw, source, action, value, tmux, cw, ch]) {
   const layout = JSON.parse(raw);
   const root = layout.L;
   if (layout.V !== 2 || !root.c) return '';
@@ -77,23 +184,29 @@ function run([raw, source, action, value]) {
     afterClose(JSON.parse(value).L, root);
     return JSON.stringify(layout);
   }
-  const x = Number(action), y = Number(value);
-  let src, dst, group;
+  const panes = [];
+  let src, group;
   function find(cell, parent) {
     if (cell.c) cell.c.forEach(child => find(child, cell));
     else if (cell.I === source) {
       src = cell;
       group = parent;
-    } else if (x >= cell.x && x < cell.x + cell.w && y >= cell.y && y < cell.y + cell.h) dst = cell;
+    } else if (cell.z === undefined) panes.push(cell);
   }
   find(root);
   if (!src || !src.a || src.z !== undefined) return '';
+  if (action === 'preview') {
+    preview(panes, src, value, tmux, Number(cw), Number(ch));
+    return '';
+  }
   // Splits have no mouse coordinates. Only equalize the new pane's parent.
   if (action === undefined) {
     equalize(group);
     return JSON.stringify(layout);
   }
-  if (!dst || dst.z !== undefined) return '';
+  const x = Number(action), y = Number(value);
+  const dst = targetAt(panes, x, y);
+  if (!dst) return '';
   const zone = dropZone(x, y, dst);
   if (zone === 'swap') {
     for (const key of ['i', 'I', 'a', 'l']) [src[key], dst[key]] = [dst[key], src[key]];
